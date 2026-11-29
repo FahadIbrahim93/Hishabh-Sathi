@@ -48,6 +48,12 @@ jobs:
       - name: Dependency audit
         run: npm run audit
 
+      # Node's standalone script contracts are not discovered by Vitest. Run
+      # every tracked scripts/*.test.mjs with the built-in Node test runner.
+      # A failing script test must fail the PR before expensive browser setup.
+      - name: Node script contract tests
+        run: npm run test:scripts
+
       # Playwright and its Chromium revision are pinned by package-lock.json, so
       # the browser is reproducible; --with-deps installs the system libraries.
       - name: Install Chromium and its shared libraries
