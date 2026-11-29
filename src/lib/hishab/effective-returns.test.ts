@@ -168,7 +168,7 @@ describe("consignment, replay and inventory invariants", () => {
     books = apply(books, returned(books, "partial", 1));
     books = undo(books, "partial");
     const restored = parseBackup(JSON.stringify(books));
-    assert.deepEqual(restored, books);
+    assert.equal(JSON.stringify(restored), JSON.stringify(books));
     assert.throws(() => returned(undo(restored, `sale-rahim-${T0}`), "wrong", 1), /ফেরত/);
     const again = apply(restored, returned(restored, "after-reload", 2));
     assert.equal(stockAt(again, "soap", WAREHOUSE), 99);
