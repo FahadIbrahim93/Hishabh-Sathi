@@ -241,6 +241,29 @@ export function apply(books: Books, entry: Entry): Books {
     }
     if (reversalFor(books, original.id)) throw new BooksError("এই হিসাব আগেই বিলোপ করা হয়েছে।");
   }
+  if (entry.kind === "return" && entry.meta.returnMode === "sold") {
+    const qty = entry.meta.qty ?? 0;
+    if (
+      !entry.partyId ||
+      !entry.productId ||
+      !Number.isInteger(qty) ||
+      qty <= 0 ||
+      qty > netSold(books, entry.partyId, entry.productId)
+    ) {
+      throw new BooksError("ফেরত দেওয়ার মতো বিক্রি আর নেই। আবার দেখুন।");
+    }
+  }
+  if (entry.kind === "reversal") {
+    const original = books.entries.find((row) => row.id === entry.reversesEntryId);
+    if (
+      original?.kind === "sale" &&
+      original.partyId &&
+      original.productId &&
+      netSold(books, original.partyId, original.productId) < (original.meta.qty ?? 0)
+    ) {
+      throw new BooksError("এই বিক্রির মাল ফেরত এসেছে। আগে ফেরতের হিসাব বিলোপ করুন।");
+    }
+  }
   finish(entry);
   for (const move of entry.stock) {
     if (move.qtyDelta < 0) {
@@ -558,8 +581,12 @@ export function buildConsign(
 }
 
 function netSold(books: Books, partyId: string, productId: string): number {
+  const reversed = new Set(
+    books.entries.filter((entry) => entry.kind === "reversal").map((entry) => entry.reversesEntryId),
+  );
   let qty = 0;
   for (const entry of books.entries) {
+    if (reversed.has(entry.id)) continue;
     if (entry.partyId !== partyId || entry.productId !== productId) continue;
     if (entry.kind === "sale") qty += entry.meta.qty ?? 0;
     if (entry.kind === "return" && entry.meta.returnMode === "sold") qty -= entry.meta.qty ?? 0;
