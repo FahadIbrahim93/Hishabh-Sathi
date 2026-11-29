@@ -1,3 +1,14 @@
+# Engineering checkpoint · 29 November 2026
+
+- Main baseline `1d45890`: hosted CI successful.
+- Active #41: draft [PR #71](https://github.com/FahadIbrahim93/Hishabh-Sathi/pull/71) contains four regression cases and effective sold-quantity checks at draft construction and application. Same-ID retries remain idempotent; distinct stale returns and reversals that would exceed effective sold quantity are rejected.
+- Assumption for review: existing aggregate party/product return allocation is retained, not invoice-specific allocation. No historical journal rewrite, costing or cash policy change.
+- Baseline test commit `cc9b09f` and implementation commit `43ca261` created; CI outcome not yet verified. Keep draft until CI, consignment/replay/property coverage and owner inventory review are complete.
+- #66 upstream credential rotation remains an owner blocker; do not claim resolved.
+- Next: verify #71 and extend coverage, then address #37/#54 in isolated PRs.
+
+---
+
 # Engineering session · 28 November 2026 — verified reporting, auth and ledger fixes
 
 ## Starting state and discipline
