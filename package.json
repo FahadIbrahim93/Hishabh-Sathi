@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:ci": "vitest run --reporter=default --reporter=json --outputFile=.vitest-report.json && node scripts/check-test-gate.mjs .vitest-report.json",
+    "test:scripts": "node --test scripts/*.test.mjs",
     "lint": "eslint .",
     "audit": "npm audit --audit-level=low",
     "format": "prettier --write ."
