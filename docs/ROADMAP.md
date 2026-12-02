@@ -6,7 +6,7 @@ The intended audience is Bangla-speaking small businesses, beginning with a ligh
 
 ## Gate 0 — Establish one trusted baseline (current work)
 
-- [ ] Review [PR #42](https://github.com/FahadIbrahim93/Hishabh-Sathi/pull/42) for property/merchant-facing tests and close [#18](https://github.com/FahadIbrahim93/Hishabh-Sathi/issues/18) **only after merge and main CI**.
+- [x] Property baseline [#42](https://github.com/FahadIbrahim93/Hishabh-Sathi/pull/42) merged; [#18](https://github.com/FahadIbrahim93/Hishabh-Sathi/issues/18) closed. Preserve that coverage; this does not close the accounting defects below.
 - [x] Merge verified durability improvements (#24, #26, #29, #31, #33).
 - [x] Merge dependency/auth verification (#34) and robust lockfile/Chromium CI (#40).
 - [ ] Triage [#16](https://github.com/FahadIbrahim93/Hishabh-Sathi/issues/16) separately; avoid mixing dependency updates into financial corrections.
