@@ -1,3 +1,13 @@
+# Catalog saves on draft PR #75 · 3 December 2026 (Asia/Dhaka)
+
+- On [main `ee22d58928978ef50a7ee5514a201bbe886db02f`](https://github.com/FahadIbrahim93/Hishabh-Sathi/actions/runs/46292292760), the draft’s catalog test file reproduced two failures against unchanged store logic. Rapid same-tab writes and independent edits to one record both failed. The other ten cases passed.
+- Draft [#75](https://github.com/FahadIbrahim93/Hishabh-Sathi/pull/75) at `74fdb3f5cbcc7b5883191b1c96efd318d4bc7138` passed hosted clean install. Its [CI job](https://github.com/FahadIbrahim93/Hishabh-Sathi/actions/runs/46942524136/job/143680876261) stopped at the critical [cross-spawn advisory](https://github.com/advisories/GHSA-ghv9-86vm-4v8m). Later gates were skipped.
+- A fresh local strict run hit the new Chromium scenario’s default five-second deadline (248 passed). Applied the adjacent browser scenarios’ 90-second timeout to that test. The strict rerun passed 249 with zero skips, including six Chromium scenarios for persistence, stale tabs, interrupted writes and recovery. Local script tests passed 119/119, typecheck and build passed, and lint reported three existing warnings. The build skipped external migration.
+- Tested the locally built app in a fresh touch-enabled Chromium context with synthetic books. Through the Bangla stock form, added a product, saw the stale second tab’s product rejected, and verified only the committed product appeared after reload. Physical Android validation is still open under #43.
+- Keep #49 open until the catalog change passes hosted CI and lands on an approved main. The dependency fix requires Fahad’s go-ahead for a separate task. Upstream credential rotation, log review and private integration verification remain with Fahad under #66.
+
+---
+
 # Engineering checkpoint · 3 December 2026 (Asia/Dhaka) — local catalog queue fix
 
 - Started from `main@ee22d58`, read the previous checkpoint and scoped work to [#49](https://github.com/FahadIbrahim93/Hishabh-Sathi/issues/49). No finance-policy, auth, migration, hosting, or deployment changes.

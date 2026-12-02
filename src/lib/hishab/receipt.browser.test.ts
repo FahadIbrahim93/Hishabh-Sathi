@@ -111,6 +111,7 @@ browserTest(
       expect(partyNames).toEqual(expect.arrayContaining(["পরীক্ষা এক", "পরীক্ষা দুই"]));
       expect(partyNames).not.toContain("পুরোনো ট্যাব");
     }),
+  90_000,
 );
 
 browserTest(
