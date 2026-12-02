@@ -30,6 +30,10 @@ const fixture = `<html lang="bn"><body><div id="root"></div><script type="module
     }));
   }
   window.exportTestBooks = () => useHishab.getState().exportBooks();
+  window.addCatalogParties = (names) => {
+    const {addParty} = useHishab.getState();
+    return Promise.all(names.map(name => addParty(name, "customer")));
+  };
   window.readReceiptBooks = () => {
     const books = useHishab.getState().books;
     return {
@@ -85,6 +89,30 @@ async function withReceiptPage(run: (page: Page) => Promise<void>) {
 }
 
 const browserTest = chrome || requireBrowser ? it : it.skip;
+browserTest(
+  "persists rapid catalog writes across reload while rejecting a genuinely stale tab",
+  () =>
+    withReceiptPage(async (page) => {
+      await page.getByRole("button", { name: "সেভ করুন", exact: true }).waitFor();
+      const stale = await page.context().newPage();
+      await stale.goto(page.url());
+      await stale.getByRole("button", { name: "সেভ করুন", exact: true }).waitFor();
+
+      await page.evaluate('window.addCatalogParties(["পরীক্ষা এক", "পরীক্ষা দুই"])');
+      const result = await stale.evaluate(
+        'window.addCatalogParties(["পুরোনো ট্যাব"]).then(() => "saved", () => "rejected")',
+      );
+      expect(result).toBe("rejected");
+
+      await page.reload();
+      await page.locator('[data-screen="home"]').waitFor();
+      const books: Books = JSON.parse(await page.evaluate<string>("window.exportTestBooks()"));
+      const partyNames = books.parties.map((party) => party.name);
+      expect(partyNames).toEqual(expect.arrayContaining(["পরীক্ষা এক", "পরীক্ষা দুই"]));
+      expect(partyNames).not.toContain("পুরোনো ট্যাব");
+    }),
+);
+
 browserTest(
   "retries an aborted device write from the Bangla form and reloads one collection",
   () =>

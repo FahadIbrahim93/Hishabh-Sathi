@@ -1,3 +1,13 @@
+# Engineering checkpoint · 3 December 2026 (Asia/Dhaka) — local catalog queue fix
+
+- Started from `main@ee22d58`, read the previous checkpoint and scoped work to [#49](https://github.com/FahadIbrahim93/Hishabh-Sathi/issues/49). No finance-policy, auth, migration, hosting, or deployment changes.
+- Two new regressions on the unchanged application store reproduced the stale-books error when saving rapid catalog changes in the same tab. Catalog changes now derive their candidate at the head of the existing queue, using only the last books successfully committed in that tab. IndexedDB compare-and-swap still rejects another tab's changes. A failed write never advances state, and a reset/restore never carries queued edits into replacement books.
+- Local verification: strict app suite **249 passed, 0 failed/skipped, including 6 Chromium specs**; the added browser scenario verifies both updates survive reload and a stale second tab cannot overwrite them. Typecheck, lint (three existing warnings), 119 Node script tests, and the build passed. The build did not run external database migrations (no database URL).
+- Dependency audit is not green: current `npm audit --audit-level=low` reports [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m), a critical cross-spawn advisory. The lockfile is unchanged from main. Resolve in a separate dependency change without bypassing CI.
+- Next for this issue: review the patch, run required hosted PR CI, then verify the merged main commit. No remote write, merge, deployment, physical Android test, real merchant data, or launch sign-off was performed.
+
+---
+
 # Engineering checkpoint · 29 November 2026 — stock integrity and strict script tests
 
 ## Starting state and execution

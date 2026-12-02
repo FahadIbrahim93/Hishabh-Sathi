@@ -217,14 +217,19 @@ function emptyBooks(): Books {
 let startup: Promise<void> | undefined;
 let persistChain: Promise<unknown> = Promise.resolve();
 
-function commitCatalog(
-  next: Books,
-  success: Partial<Pick<HishabState, "toast" | "onboarded" | "nav" | "draft">> = {},
+type SaveFeedback = Partial<Pick<HishabState, "toast" | "onboarded" | "nav" | "draft">>;
+let bookGeneration = 0;
+
+function queueBookWrite(
+  prepare: () => { previous: Books; next: Books },
+  success: SaveFeedback,
+  replacesBooks = false,
 ): Promise<void> {
-  const previous = useHishab.getState().books;
   const done = persistChain.then(async () => {
     try {
+      const { previous, next } = prepare();
       await writeConfirmedBooks(previous, next);
+      if (replacesBooks) bookGeneration += 1;
       useHishab.setState({ books: next, saved: true, ...success });
     } catch (error) {
       const message = error instanceof Error ? error.message : "সেভ হয়নি। আবার চেষ্টা করুন।";
@@ -234,6 +239,24 @@ function commitCatalog(
   });
   persistChain = done.catch(() => undefined);
   return done;
+}
+
+function commitCatalog(change: (books: Books) => Books, success: SaveFeedback = {}): Promise<void> {
+  const generation = bookGeneration;
+  return queueBookWrite(() => {
+    // Rebase only on writes confirmed in this tab, not on foreign IndexedDB
+    // state or a different set of books installed by a reset or restore.
+    if (generation !== bookGeneration) {
+      throw new BooksError("হিসাব বদলেছে। আবার খুলে পাওনা মিলিয়ে নিন।");
+    }
+    const previous = useHishab.getState().books;
+    return { previous, next: change(previous) };
+  }, success);
+}
+
+function commitReplacement(next: Books, success: SaveFeedback = {}): Promise<void> {
+  const previous = useHishab.getState().books;
+  return queueBookWrite(() => ({ previous, next }), success, true);
 }
 
 export const useHishab = create<HishabState>((set, get) => ({
@@ -323,8 +346,7 @@ export const useHishab = create<HishabState>((set, get) => ({
       role,
       phone: phone?.trim() || undefined,
     };
-    const books = { ...get().books, parties: [...get().books.parties, party] };
-    await commitCatalog(books);
+    await commitCatalog((books) => ({ ...books, parties: [...books.parties, party] }));
     return id;
   },
   addProduct: async (input) => {
@@ -342,63 +364,80 @@ export const useHishab = create<HishabState>((set, get) => ({
       pricePaisa: takaToPaisa(input.priceTaka),
       costPaisa: takaToPaisa(input.costTaka),
     };
-    let books: Books = { ...get().books, products: [...get().books.products, product] };
-    if (input.qty > 0) {
-      books = apply(
-        books,
-        buildStockAdd(books, {
-          id: crypto.randomUUID(),
-          at: Date.now(),
-          productId: id,
-          qty: input.qty,
-          costPaisa: product.costPaisa,
-        }),
-      );
-    }
-    await commitCatalog(books, { toast: "মাল যোগ হয়েছে" });
+    const openingStockId = input.qty > 0 ? crypto.randomUUID() : undefined;
+    const at = Date.now();
+    const qty = input.qty;
+    await commitCatalog(
+      (books) => {
+        const next = { ...books, products: [...books.products, product] };
+        if (!openingStockId) return next;
+        return apply(
+          next,
+          buildStockAdd(next, {
+            id: openingStockId,
+            at,
+            productId: id,
+            qty,
+            costPaisa: product.costPaisa,
+          }),
+        );
+      },
+      { toast: "মাল যোগ হয়েছে" },
+    );
     return id;
   },
   editParty: (id, patch) => {
-    const books = get().books;
-    const party = books.parties.find((p) => p.id === id);
-    if (!party) throw new Error("দোকান পাওয়া যায়নি।");
-    const next = books.parties.map((p) => (p.id === id ? { ...p, ...patch } : p));
-    return commitCatalog({ ...books, parties: next });
+    const changes = structuredClone(patch);
+    return commitCatalog((books) => {
+      if (!books.parties.some((party) => party.id === id)) {
+        throw new Error("দোকান পাওয়া যায়নি।");
+      }
+      const parties = books.parties.map((party) =>
+        party.id === id ? { ...party, ...changes } : party,
+      );
+      return { ...books, parties };
+    });
   },
-  archiveParty: (id) => {
-    const books = get().books;
-    const party = books.parties.find((p) => p.id === id);
-    if (!party) throw new Error("দোকান পাওয়া যায়নি।");
-    const next = books.parties.map((p) => (p.id === id ? { ...p, archived: true } : p));
-    return commitCatalog({ ...books, parties: next });
-  },
+  archiveParty: (id) =>
+    commitCatalog((books) => {
+      if (!books.parties.some((party) => party.id === id)) {
+        throw new Error("দোকান পাওয়া যায়নি।");
+      }
+      const parties = books.parties.map((party) =>
+        party.id === id ? { ...party, archived: true } : party,
+      );
+      return { ...books, parties };
+    }),
   editProduct: (id, patch) => {
-    const books = get().books;
-    const product = books.products.find((p) => p.id === id);
-    if (!product) throw new Error("মাল পাওয়া যায়নি।");
-    if (patch.packSize != null && (!Number.isInteger(patch.packSize) || patch.packSize < 1)) {
+    const changes = structuredClone(patch);
+    if (changes.packSize != null && (!Number.isInteger(changes.packSize) || changes.packSize < 1)) {
       throw new Error("কেসে কত পিস, সেটা বলুন।");
     }
-    const next = books.products.map((p) => {
-      if (p.id !== id) return p;
-      const updated: Product = { ...p, ...patch };
-      if (patch.priceTaka != null) updated.pricePaisa = takaToPaisa(patch.priceTaka);
-      if (patch.costTaka != null) updated.costPaisa = takaToPaisa(patch.costTaka);
-      return updated;
+    return commitCatalog((books) => {
+      if (!books.products.some((product) => product.id === id)) {
+        throw new Error("মাল পাওয়া যায়নি।");
+      }
+      const products = books.products.map((product) => {
+        if (product.id !== id) return product;
+        const updated: Product = { ...product, ...changes };
+        if (changes.priceTaka != null) updated.pricePaisa = takaToPaisa(changes.priceTaka);
+        if (changes.costTaka != null) updated.costPaisa = takaToPaisa(changes.costTaka);
+        return updated;
+      });
+      return { ...books, products };
     });
-    return commitCatalog({ ...books, products: next });
   },
-  archiveProduct: (id) => {
-    const books = get().books;
-    const product = books.products.find((p) => p.id === id);
-    if (!product) throw new Error("মাল পাওয়া যায়নি।");
-    const next = books.products.map((p) => (p.id === id ? { ...p, archived: true } : p));
-    return commitCatalog({ ...books, products: next });
-  },
-  setMode: (mode) => {
-    const books = { ...get().books, mode };
-    return commitCatalog(books);
-  },
+  archiveProduct: (id) =>
+    commitCatalog((books) => {
+      if (!books.products.some((product) => product.id === id)) {
+        throw new Error("মাল পাওয়া যায়নি।");
+      }
+      const products = books.products.map((product) =>
+        product.id === id ? { ...product, archived: true } : product,
+      );
+      return { ...books, products };
+    }),
+  setMode: (mode) => commitCatalog((books) => ({ ...books, mode })),
   setOnboarded: (value) => set({ onboarded: value }),
   createBusiness: async (name, cashPaisa) => {
     const trimmed = name.trim();
@@ -417,7 +456,7 @@ export const useHishab = create<HishabState>((set, get) => ({
         }),
       );
     }
-    await commitCatalog(opened, { onboarded: true });
+    await commitReplacement(opened, { onboarded: true });
   },
   pendingReversal: null,
   reverseEntry: async (entryId, reason) => {
@@ -467,6 +506,7 @@ export const useHishab = create<HishabState>((set, get) => ({
       const books = parseBackup(raw);
       const done = persistChain.then(async () => {
         await writeConfirmedBooks(previous, books);
+        bookGeneration += 1;
 
         set({
           books,
@@ -485,7 +525,7 @@ export const useHishab = create<HishabState>((set, get) => ({
     if (!get().ready || !isEmptyBooks(get().books)) {
       throw new BooksError("এই ফোনে আগে থেকেই হিসাব আছে।");
     }
-    await commitCatalog(makeSeed(), { onboarded: true });
+    await commitReplacement(makeSeed(), { onboarded: true });
   },
   resetDemo: async (backupFile) => {
     const previous = get().books;
@@ -496,7 +536,7 @@ export const useHishab = create<HishabState>((set, get) => ({
     if (get().books !== previous || JSON.stringify(backup) !== JSON.stringify(previous)) {
       throw new BooksError("ব্যাকআপটি বর্তমান হিসাবের সঙ্গে মেলেনি। নতুন ব্যাকআপ নিন।");
     }
-    await commitCatalog(makeSeed(), {
+    await commitReplacement(makeSeed(), {
       nav: [{ id: "home" }],
       draft: null,
       toast: "ডেমো হিসাব আবার বসানো হয়েছে",
