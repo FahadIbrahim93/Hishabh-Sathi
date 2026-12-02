@@ -4,7 +4,7 @@
 
 **Product goal:** An owner should be able to record a purchase, sale, consignment delivery, collection or expense in familiar Bangla without needing to understand accounting. Confirmed transactions should generate trustworthy stock, dues and double-entry books. **Voice-first entry is the product direction, not a field-verified production capability.**
 
-> Current release status (21 November 2026): **pre-production, not deployed and not ready for real merchant books.** Follow [status](docs/STATUS.md), [roadmap](docs/ROADMAP.md) and [open issues](https://github.com/FahadIbrahim93/Hishabh-Sathi/issues).
+> Release status: **pre-production, not deployed and not ready for real merchant books.** Follow [status](docs/STATUS.md), [roadmap](docs/ROADMAP.md) and [open issues](https://github.com/FahadIbrahim93/Hishabh-Sathi/issues).
 
 ## What is implemented
 
@@ -25,16 +25,9 @@
 - **Tax/VAT compliance is not verified.** Reporting is not tax advice or an approved statutory filing workflow.
 - **Local data can still be lost** if device/browser storage is cleared or lost and no usable backup exists. Do not use for real merchant records before recovery/device QA.
 
-## Engineering checkpoint — 21 November 2026
+## Engineering evidence
 
-Current inspected main: `da0b35d`. Hosted [CI](https://github.com/FahadIbrahim93/Hishabh-Sathi/actions/runs/44834750585) and [dependency/auth verification](https://github.com/FahadIbrahim93/Hishabh-Sathi/actions/runs/44834750266) succeeded at that commit. The last recorded local upgrade verification in `SESSION.md` was 110/110 tests and zero npm audit advisories. These are engineering checks **not** launch or field quality certification.
-
-- Merged safety work: receipt durability (#24), startup recovery (#26), validated restore (#29), duplicate reversal protection (#31), catalog durability (#33), dependency/auth audit (#34) and CI hardening (#40).
-- [PR #42](https://github.com/FahadIbrahim93/Hishabh-Sathi/pull/42) adds property/merchant-facing checks and has passing hosted checks, but is **open** at this checkpoint.
-- Priorities: finalize property baseline (#18), resolve financial defects (#39, #35, #36, #37, #41, #38), perform genuine offline/device QA (#17, #43), validate Bangla voice (#44), and execute a controlled merchant pilot (#45). Hosting/sync requires founder decisions (#19, #21) and release sign-off (#46).
-- Four older Dependabot PRs need re-triage (#16). Do not merge stale red dependency changes.
-
-See [full current status](docs/STATUS.md) and [sequenced implementation roadmap](docs/ROADMAP.md). For financial/data changes, **failing regression first, then fix, then verified CI/main and documented rollback**.
+Use [project status](docs/STATUS.md) for current readiness and [SESSION.md](SESSION.md) for dated test and merge evidence. Repository CI is not physical-device, restore, field voice, or deployment sign-off.
 
 ## Architecture (current code versus planned services)
 
