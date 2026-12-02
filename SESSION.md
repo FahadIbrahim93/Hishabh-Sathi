@@ -1,3 +1,13 @@
+# Dependency audit checkpoint · 3 December 2026
+
+On main `ee22d58928978ef50a7ee5514a201bbe886db02f`, the repository audit exited 1 with one critical finding in ESLint’s transitive dependency `cross-spawn@7.0.6`. The first patched 7.x release, `7.1.0`, fits ESLint’s existing range. Only that lockfile entry changed. [Advisory](https://github.com/advisories/GHSA-ghv9-86vm-4v8m)
+
+A clean install resolved `eslint@9.39.5 → cross-spawn@7.1.0`. The full audit at the existing low threshold found zero vulnerabilities. Typecheck and build passed. Lint passed with three existing warnings. All 119 script tests and all 243 application tests passed with zero skips, including five Chromium scenarios. The branch starts from main and excludes the separate catalog changes in draft #75.
+
+In the locally built app, a synthetic product saved through the Bangla stock form survived refresh. A stale tab’s attempted addition was rejected. The local build skipped external database migration. Physical Android sign-off remains open. Fahad owns upstream credential rotation, log review and private integration verification under [#66](https://github.com/FahadIbrahim93/Hishabh-Sathi/issues/66).
+
+---
+
 # Engineering checkpoint · 29 November 2026 — stock integrity and strict script tests
 
 ## Starting state and execution
