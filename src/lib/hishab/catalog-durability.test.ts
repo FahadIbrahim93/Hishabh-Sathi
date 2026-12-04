@@ -77,6 +77,89 @@ it("refuses a catalog write built on a stale tab and keeps the newer books", asy
   expect(disk.parties.find((row) => row.id === party.id)?.name).toBe(originalName);
 });
 
+it("persists two rapid same-tab catalog writes in order", async () => {
+  const { addParty, addProduct } = useHishab.getState();
+  const customer = addParty("নতুন দোকান", "customer");
+  const product = addProduct({
+    name: "নতুন মাল",
+    packName: "কেস",
+    packSize: 50,
+    priceTaka: 20,
+    costTaka: 10,
+    qty: 5,
+  });
+  const [partyId, productId] = await Promise.all([customer, product]);
+  expect(disk.parties.some((party) => party.id === partyId)).toBe(true);
+  expect(disk.products.some((item) => item.id === productId)).toBe(true);
+  expect(disk.entries.at(-1)?.stock).toEqual(
+    expect.arrayContaining([expect.objectContaining({ productId, qtyDelta: 5 })]),
+  );
+  expect(useHishab.getState().books).toEqual(disk);
+  expect(useHishab.getState().saved).toBe(true);
+});
+
+it("keeps independent edits to the same catalog record", async () => {
+  const { editParty } = useHishab.getState();
+  const partyId = disk.parties[0].id;
+  await Promise.all([
+    editParty(partyId, { name: "নতুন নাম" }),
+    editParty(partyId, { phone: "01000000000" }),
+  ]);
+  expect(disk.parties[0]).toMatchObject({ name: "নতুন নাম", phone: "01000000000" });
+});
+
+it("continues the queue after a failed write without carrying its change forward", async () => {
+  const original = disk;
+  const transaction = db.transaction.getMockImplementation()!;
+  db.transaction.mockImplementationOnce(() => {
+    const tx = transaction();
+    const objectStore = tx.objectStore();
+    return {
+      ...tx,
+      objectStore: () => ({
+        ...objectStore,
+        put: async () => {
+          throw new Error("simulated storage failure");
+        },
+      }),
+    };
+  });
+  const { addParty } = useHishab.getState();
+  const failed = addParty("ব্যর্থ দোকান", "customer");
+  const saved = addParty("দ্বিতীয় দোকান", "customer");
+  const [failedResult, savedResult] = await Promise.allSettled([failed, saved]);
+  expect(failedResult.status).toBe("rejected");
+  expect(savedResult.status).toBe("fulfilled");
+  expect(disk.parties.map((party) => party.name)).toEqual([
+    ...original.parties.map((party) => party.name),
+    "দ্বিতীয় দোকান",
+  ]);
+  expect(useHishab.getState().saved).toBe(true);
+});
+
+it("never resets newer same-tab books using an older backup", async () => {
+  const { addParty, resetDemo, exportBooks } = useHishab.getState();
+  const original = exportBooks();
+  const write = addParty("সংরক্ষিত দোকান", "customer");
+  const reset = resetDemo(new Blob([original]));
+  const [writeResult, resetResult] = await Promise.allSettled([write, reset]);
+  expect(writeResult.status).toBe("fulfilled");
+  expect(resetResult.status).toBe("rejected");
+  expect(disk.parties.some((party) => party.name === "সংরক্ষিত দোকান")).toBe(true);
+});
+
+it("does not carry an old catalog edit into books replaced by an import", async () => {
+  const { importBooks, editParty } = useHishab.getState();
+  const partyId = disk.parties[0].id;
+  const replacement = { ...disk, businessName: "ফেরত আনা দোকান" };
+  const restore = importBooks(JSON.stringify(replacement));
+  const edit = editParty(partyId, { name: "পুরোনো বইয়ের পরিবর্তন" });
+  const [restored, edited] = await Promise.allSettled([restore, edit]);
+  expect(restored.status).toBe("fulfilled");
+  expect(edited.status).toBe("rejected");
+  expect(disk).toEqual(JSON.parse(JSON.stringify(replacement)));
+});
+
 it("does not finish onboarding when the first shop write fails", async () => {
   await loadDevice(emptyShop());
   failWrites = true;
