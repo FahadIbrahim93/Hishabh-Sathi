@@ -1,48 +1,28 @@
-# Project status — 21 November 2026
+# VoiceBooks AI project status
 
-**Repository:** `FahadIbrahim93/Hishabh-Sathi` (active product build). `voicebooks-ai` is earlier reference/prototype only.
+**Reviewed 4 December 2026.** This repository is the active Hishab Sathi implementation. The earlier VoiceBooks prototype and its fictional-data demo are reference material, not a deployment of this app. **Pre-production:** not ready for real merchant records. Voice-first entry is a direction, not a field-validated capability.
 
-**Readiness verdict:** **pre-production**. There is no verified live deployment, merchant adoption, field voice benchmark, production server ledger/sync, or real-phone QA sign-off. Passing code checks do **not** imply those milestones.
+## Merged evidence
 
-## Verified code/CI baseline
+- The historical documentation checkpoint is [`ee22d58`](https://github.com/FahadIbrahim93/Hishabh-Sathi/commit/ee22d58928978ef50a7ee5514a201bbe886db02f). The last recorded green **code** baseline in [SESSION.md](../SESSION.md) is [`91e3f55`](https://github.com/FahadIbrahim93/Hishabh-Sathi/commit/91e3f55f8d283e1e4e341a9167e837faafe7bb14), with [post-merge CI](https://github.com/FahadIbrahim93/Hishabh-Sathi/actions/runs/46291971581) and [dependency/auth checks](https://github.com/FahadIbrahim93/Hishabh-Sathi/actions/runs/46291971568). The [documentation checkpoint CI](https://github.com/FahadIbrahim93/Hishabh-Sathi/actions/runs/46292292760) also passed historically; these are prior runs, not a fresh validation of today's dependency audit.
+- [#42](https://github.com/FahadIbrahim93/Hishabh-Sathi/pull/42) merged and [#18](https://github.com/FahadIbrahim93/Hishabh-Sathi/issues/18) is closed; property tests are not fixes for every accounting edge case.
+- [#71](https://github.com/FahadIbrahim93/Hishabh-Sathi/pull/71) improved aggregate stock-return/reversal checks; [#41](https://github.com/FahadIbrahim93/Hishabh-Sathi/issues/41) remains open for outstanding acceptance, including per-sale allocation. [#73](https://github.com/FahadIbrahim93/Hishabh-Sathi/pull/73) added strict standalone script tests to CI; that does not close the catalog work in [#49](https://github.com/FahadIbrahim93/Hishabh-Sathi/issues/49).
+- The app has confirmed-transaction bookkeeping, stock and dues views, local IndexedDB persistence, and backup/restore code. This is not an installable offline shell, cross-device sync, or proof of real-device recovery.
 
-- Inspected main SHA: [`da0b35d`](https://github.com/FahadIbrahim93/Hishabh-Sathi/commit/da0b35dad9bdab2efbd61778ac96ae3ae21e6c1a).
-- [Hosted CI on main](https://github.com/FahadIbrahim93/Hishabh-Sathi/actions/runs/44834750585): **success**.
-- [Hosted dependency and PostgreSQL auth verification on main](https://github.com/FahadIbrahim93/Hishabh-Sathi/actions/runs/44834750266): **success**.
-- `SESSION.md` records 110/110 tests in 13 files and zero npm audit findings after the dependency remediation; the post-merge main workflows above also succeeded. Avoid claiming that all possible transaction paths or phone devices were tested.
-- [PR #42](https://github.com/FahadIbrahim93/Hishabh-Sathi/pull/42), adding ledger property and merchant-facing checks, is **open** with passing hosted checks at `47ffcd32`; it is not yet merged. Tracked in [#18](https://github.com/FahadIbrahim93/Hishabh-Sathi/issues/18).
+## Not merged or not verified
 
-## Implemented, with evidence boundaries
+| Work | Evidence as reviewed |
+| --- | --- |
+| Catalog serialization [#75](https://github.com/FahadIbrahim93/Hishabh-Sathi/pull/75) | Draft. Its local evidence reports 249 application tests (including six Chromium specs) and 119 script tests passing, but [hosted exact-head CI stopped at the dependency audit](https://github.com/FahadIbrahim93/Hishabh-Sathi/actions/runs/46948130207); later gates did not run. Do not count it as delivered. |
+| Dependency maintenance [#76](https://github.com/FahadIbrahim93/Hishabh-Sathi/pull/76) | Merged into [`04b188b`](https://github.com/FahadIbrahim93/Hishabh-Sathi/commit/04b188b76ae0c50c8eab818a88caa7d7c06118e9); [CI](https://github.com/FahadIbrahim93/Hishabh-Sathi/actions/runs/46948678339) and [dependency/auth verification](https://github.com/FahadIbrahim93/Hishabh-Sathi/actions/runs/46948678336) passed on its own head. The reported local combined-tree result is not hosted CI for #75. Verify post-merge runs against their exact heads. |
+| Documentation [#77](https://github.com/FahadIbrahim93/Hishabh-Sathi/pull/77) | Draft; [its prior hosted run stopped at the dependency audit](https://github.com/FahadIbrahim93/Hishabh-Sathi/actions/runs/46989026428) before later checks. This is a documentation-only change, not a release. |
+| Credential rotation [#66](https://github.com/FahadIbrahim93/Hishabh-Sathi/issues/66) and financial correctness | Source fallback removal was merged in [#67](https://github.com/FahadIbrahim93/Hishabh-Sathi/pull/67), but owner verification of upstream rotation remains open. Reconcile outstanding accounting issues ([roadmap](ROADMAP.md)); do not use real books. |
+| Offline, Android, recovery, and voice | [#17](https://github.com/FahadIbrahim93/Hishabh-Sathi/issues/17), [#43](https://github.com/FahadIbrahim93/Hishabh-Sathi/issues/43), and [#44](https://github.com/FahadIbrahim93/Hishabh-Sathi/issues/44) still require evidence. Hosted GitHub Actions are not verification of a deployed app. The active app has no verified deployment, physical Android recovery, merchant pilot, or field voice benchmark. |
 
-| Area | What is currently evidenced | Remaining limitations |
-| --- | --- | --- |
-| Ledger and local UI | Double-entry events, purchases, sales, consignment, collections, reversals, catalog and reports (Phase 1, #7–#14) | Financial edge cases #35–#39 and #41 remain open |
-| Device durability | Receipts (#24), startup reads (#26), manual restore (#29), one reversal per original (#31), catalog/first run (#33) protected by tests and merges | Real Android QA, long-term data survival and recovery drill not signed off (#43) |
-| Dependency and CI | Security upgrades (#34), lockfile/audit/Chrome/Bangla-font CI gate (#40) merged | Historical Dependabot branches now require re-triage (#16); monitor future advisories |
-| Offline operation | IndexedDB on-device book storage | No installable offline shell/service worker (#17); clearing browser data can lose unsynced books |
-| Server auth | PostgreSQL 16 schema and auth flow exercised in hosted integration test (#34) | No deployed login/merchant OTP, tenant-ledger service or cross-device sync (#21) |
-| Voice | Browser recognition exploration exists | No proven transcription or correct money-field benchmark (#44) |
-| Market/compliance | Distributor use case and reference research | No recorded 10 interviews, five-shop pilot, or tax/VAT sign-off (#19, #45, #46) |
+## Next
 
-## Confirmed open blockers, in dependency order
+1. The separate dependency fix has merged. Verify the merged `main` and refresh the catalog and documentation branches independently; verify each exact head with all required checks. Do not bypass the audit.
+2. Resolve outstanding accounting and credential gates before pilot data.
+3. Prove the confirm-to-ledger workflow with synthetic records on a physical Android device: reconcile cash, stock and dues; export; restore into a fresh browser profile; and repeat reconciliation. Treat any hosted preview or merchant pilot as separate, gated work ([#46](https://github.com/FahadIbrahim93/Hishabh-Sathi/issues/46), [#45](https://github.com/FahadIbrahim93/Hishabh-Sathi/issues/45)).
 
-1. **Verify property baseline:** #18 / PR #42. Close only after merge and fresh main CI.
-2. **Financial correctness and explicit accounting policy:** #39 fractional taka; #35 drawer funding/negative cash; #36 customer credits after reversed sales; #37 weighted cost after purchase reversal; #41 returnable stock after reversal; #38 aging allocation/archived dues. These are separate observed defects, **not fixed by** #42.
-3. **Offline and device safety:** #17, #43. Do not mistake local data persistence for a genuine offline install or disaster-recovery guarantee.
-4. **Product validation:** #44 voice benchmark, #45 one distributor + five shops, with synthetic data and consent rules.
-5. **Founder decisions and later platform:** #19 (architecture confirmation, license, hosting, interviews, SSOT and policy), #21 (blocked Phase 2 server sync/OTP), #46 release readiness.
-6. **Dependency maintenance:** #16. Four old open Dependabot PRs (#2, #3, #5, #6); #4 was closed without merge after the direct security upgrade superseded it. Old green checks are stale.
-
-## Evidence still missing
-
-- No real-phone/browser test matrix with committed-book parity and recovery demonstration.
-- No actual SMS, cross-device synchronization, per-business production authorization or production hosting evidence.
-- No accepted accuracy threshold for Bangla speech-to-financial-fields, dialect/noise performance, or explicit voice confirmation workflow.
-- No documented ten shop-owner interviews and no successful distributor-plus-five-shops reconciliation pilot.
-- No production privacy/security, data protection, VAT interpretation or launch approval.
-
-## Next operational step
-
-Review PR #42 without broadening it into financial behavior changes, verify current main after merge, and then address the accounting defects one issue at a time with founder decisions where required. Record each failing reproduction, acceptance tests, results, rollback and merged-main verification in `SESSION.md`.
-
-**For the full execution sequence, use [ROADMAP.md](ROADMAP.md).** This document supersedes the outdated 18 November status snapshot.
+Use [SESSION.md](../SESSION.md) for chronological engineering evidence, [VERIFIED-DELIVERY.md](VERIFIED-DELIVERY.md) for audit criteria, and [ROADMAP.md](ROADMAP.md) for sequencing.

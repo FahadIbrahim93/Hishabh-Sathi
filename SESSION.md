@@ -1,10 +1,27 @@
+# Dependency audit checkpoint · 3 December 2026
+
+On main `ee22d58928978ef50a7ee5514a201bbe886db02f`, the repository audit exited 1 with one critical finding in ESLint’s transitive dependency `cross-spawn@7.0.6`. The first patched 7.x release, `7.1.0`, fits ESLint’s existing range. Only that lockfile entry changed. [Advisory](https://github.com/advisories/GHSA-ghv9-86vm-4v8m)
+
+A clean install resolved `eslint@9.39.5 → cross-spawn@7.1.0`. The full audit at the existing low threshold found zero vulnerabilities. Typecheck and build passed. Lint passed with three existing warnings. All 119 script tests and all 243 application tests passed with zero skips, including five Chromium scenarios. The branch starts from main and excludes the separate catalog changes in draft #75.
+
+In the locally built app, a synthetic product saved through the Bangla stock form survived refresh. A stale tab’s attempted addition was rejected. The local build skipped external database migration. Physical Android sign-off remains open. Fahad owns upstream credential rotation, log review and private integration verification under [#66](https://github.com/FahadIbrahim93/Hishabh-Sathi/issues/66).
+
+---
+
+# Catalog draft refresh · 5 December 2026 (Asia/Dhaka)
+
+- Reconciled #75 with current main, preserving #76’s dependency checkpoint and the original catalog verification. No catalog code, test, or dependency changes in the refresh.
+- The refreshed source passed all 249 strict application checks, including six Chromium browser scenarios and zero skips. The previous critical audit finding is historical. The current audit reports a distinct high-severity cross-spawn advisory ([GHSA-w3gc-668g-rf8f](https://github.com/advisories/GHSA-w3gc-668g-rf8f)) on the inherited dependency. Keep the draft unmerged and resolve that separately; do not bypass the audit gate.
+
+---
+
 # Catalog saves on draft PR #75 · 3 December 2026 (Asia/Dhaka)
 
 - On [main `ee22d58928978ef50a7ee5514a201bbe886db02f`](https://github.com/FahadIbrahim93/Hishabh-Sathi/actions/runs/46292292760), the draft’s catalog test file reproduced two failures against unchanged store logic. Rapid same-tab writes and independent edits to one record both failed. The other ten cases passed.
 - Draft [#75](https://github.com/FahadIbrahim93/Hishabh-Sathi/pull/75) at `74fdb3f5cbcc7b5883191b1c96efd318d4bc7138` passed hosted clean install. Its [CI job](https://github.com/FahadIbrahim93/Hishabh-Sathi/actions/runs/46942524136/job/143680876261) stopped at the critical [cross-spawn advisory](https://github.com/advisories/GHSA-ghv9-86vm-4v8m). Later gates were skipped.
 - A fresh local strict run hit the new Chromium scenario’s default five-second deadline (248 passed). Applied the adjacent browser scenarios’ 90-second timeout to that test. The strict rerun passed 249 with zero skips, including six Chromium scenarios for persistence, stale tabs, interrupted writes and recovery. Local script tests passed 119/119, typecheck and build passed, and lint reported three existing warnings. The build skipped external migration.
 - Tested the locally built app in a fresh touch-enabled Chromium context with synthetic books. Through the Bangla stock form, added a product, saw the stale second tab’s product rejected, and verified only the committed product appeared after reload. Physical Android validation is still open under #43.
-- Keep #49 open until the catalog change passes hosted CI and lands on an approved main. The dependency fix requires Fahad’s go-ahead for a separate task. Upstream credential rotation, log review and private integration verification remain with Fahad under #66.
+- Keep #49 open until the catalog change passes hosted CI and lands on an approved main. The dependency advisory was subsequently fixed on main by #76; the prior failed run is historical. Upstream credential rotation, log review and private integration verification remain with Fahad under #66.
 
 ---
 
